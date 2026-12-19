@@ -33,7 +33,7 @@ void gameplay(bool active);   // play mode: false in the F1 menu, minimised, or 
 
 // The temporal pass, after its inputs are made (TemporalFrame in GENERAL layout): records the prepare dispatch (depth, motion vectors, camera).
 void prepare(VkCommandBuffer cb, const TemporalFrame& f);
-// The frame's first 2D draw into a presented texture (nvn_replay_ui.cpp): the picture before the HUD is copied.
+// The frame's first blended 2D draw into a presented texture (nvn_replay_ui.cpp): the picture before the HUD is copied.
 bool needs_capture();
 void capture(gfx::Device& dev, VkCommandBuffer cmd, VkImage src, VkFormat fmt, VkExtent3D extent);
 // The present pass (nvn_present.cpp), before the picture is drawn into the swapchain image: the HUD-less image of this frame.

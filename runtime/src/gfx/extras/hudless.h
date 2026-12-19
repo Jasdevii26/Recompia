@@ -2,7 +2,7 @@
 // The frame-generation backends' picture without the HUD (dlssg.cpp: DLSS Frame Generation; framegen_ffx_frame.cpp: FSR 3.1 frame generation).
 // Both generate frames from the 3D picture only and take the HUD from the real frames, so each needs the presented picture as it was before
 // the game drew its 2D on it, at the swapchain's size and format.
-//   capture  at the frame's first 2D draw into a presented texture (nvn_replay_ui.cpp): a copy of that texture, before the HUD
+//   capture  at the frame's first blended 2D draw into a presented texture (nvn_replay_ui.cpp): a copy of that texture, before the HUD
 //   record   at the present (nvn_present.cpp): the output pass draws the copy into the HUD-less image the way it draws the picture into the
 //            swapchain image (scale, letterbox, HDR, colour), so the two differ only by the HUD. A frame with no copy of this target (no 2D draw
 //            was recognised) draws the presented picture itself.

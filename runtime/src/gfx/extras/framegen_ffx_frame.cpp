@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // AMD FSR 3.1 frame generation, the frames (framegen_ffx.h; the API and the swapchain are framegen_ffx.cpp). Each gameplay frame with a camera:
 //   temporal pass    the prepare dispatch: depth, motion vectors (camera motion, from depth) and the camera, with this frame's id
-//   first 2D draw    a copy of the picture before the HUD (hudless.h)
+//   first HUD draw   a copy of the picture before the HUD (hudless.h)
 //   present pass     the HUD-less image at the swapchain's size and format, then a ticket for the frame
 //   present          the context is configured with the ticket (its frame id and HUD-less image); AMD's swapchain generates the frame between
 //                    this one and the last (frameGenerationCallback) and takes the HUD from the rendered frames, so the HUD is not interpolated

@@ -42,33 +42,51 @@ static bool into_presented() {
 }
 
 // The frame-generation backends' picture before the HUD (extras/hudless.h): DLSS Frame Generation or FSR 3 frame generation, whichever runs.
-// Each distinct draw is logged once (at most 16 of each kind), so a tester log shows which draw the copy was taken before and whether a
-// blended draw without vertex inputs (a HUD element drawn from a buffer, which the rule above does not count as 2D) reached the
-// presented picture first: such a draw is then in the HUD-less copy, and frame generation moves it with the scene.
-void log_capture_draw(bool taken, const ShaderInfo* vs) {
+// The copy is taken before the first blended draw with vertex inputs into a presented texture: the HUD, drawn alpha-blended over the
+// finished scene. Unblended draws there are the scene itself reaching the window texture (a game's full-screen copy or composite of its
+// scene target): a copy taken before them held the last frame's picture, and frame generation took the whole difference for HUD (lines,
+// flickering light and HUD text moving with the camera, seen with FSR 3 frame generation where every copy came before such a draw).
+// Each distinct draw is logged once (at most 16 of each kind): the draw the copy was taken before, the unblended draws passed over, and
+// blended draws without vertex inputs (a HUD element drawn from a buffer) that reach the picture first and so stay in the copy.
+enum CaptureDraw { kTaken, kMissedHud, kPassedScene, kCaptureKinds };
+void log_capture_draw(CaptureDraw kind, const ShaderInfo* vs) {
     static std::vector<std::string> seen;
-    static int counts[2] = {};
+    static int counts[kCaptureKinds] = {};
     const ShaderInfo* fs = S.stage[kFragment];
-    std::string key = std::string(taken ? "t " : "m ") + (vs ? vs->hash : "-") + " " + (fs ? fs->hash : "-");
-    if (counts[taken] >= 16 || std::find(seen.begin(), seen.end(), key) != seen.end()) return;
+    const std::string key = std::to_string(static_cast<int>(kind)) + " " + (vs ? vs->hash : "-") + " " + (fs ? fs->hash : "-");
+    if (counts[kind] >= 16 || std::find(seen.begin(), seen.end(), key) != seen.end()) return;
     seen.push_back(key);
-    ++counts[taken];
-    if (taken)
-        NXLOG_I("nvn.replay", "frame generation: HUD-less copy taken before draw vs %s fs %s (%u colour targets, blend mask %#x)",
-                vs ? vs->hash.c_str() : "-", fs ? fs->hash.c_str() : "-", S.ncolor, static_cast<unsigned>(S.color.blend_enable_mask));
-    else
-        NXLOG_I("nvn.replay", "frame generation: blended draw into the presented picture before the HUD-less copy, not counted as 2D (no vertex "
-                "inputs): vs %s fs %s; it stays in the copy and is interpolated with the scene", vs ? vs->hash.c_str() : "-", fs ? fs->hash.c_str() : "-");
+    ++counts[kind];
+    const char* v = vs ? vs->hash.c_str() : "-";
+    const char* f = fs ? fs->hash.c_str() : "-";
+    switch (kind) {
+        case kTaken:
+            NXLOG_I("nvn.replay", "frame generation: HUD-less copy taken before draw vs %s fs %s (%u colour targets, blend mask %#x)", v, f, S.ncolor,
+                    static_cast<unsigned>(S.color.blend_enable_mask));
+            break;
+        case kPassedScene:
+            NXLOG_I("nvn.replay", "frame generation: unblended draw into the presented picture before the HUD-less copy, counted as scene: vs %s fs %s", v, f);
+            break;
+        default:
+            NXLOG_I("nvn.replay", "frame generation: blended draw into the presented picture before the HUD-less copy, not counted as 2D (no vertex "
+                    "inputs): vs %s fs %s; it stays in the copy and is interpolated with the scene", v, f);
+            break;
+    }
 }
 
 void capture_before_ui(const ShaderInfo* vs) {
     const bool dlss = extras::dlssg::needs_capture(), fsr = extras::fsrfg::needs_capture();
     if ((!dlss && !fsr) || g_xfb.active || !into_presented()) return;
+    const bool blended = (S.color.blend_enable_mask & 1) != 0;
     if (!vs || vs->refl.vertex_inputs().empty()) {
-        if (S.color.blend_enable_mask & 1) log_capture_draw(false, vs);
+        if (blended) log_capture_draw(kMissedHud, vs);
         return;
     }
-    log_capture_draw(true, vs);
+    if (!blended) {
+        log_capture_draw(kPassedScene, vs);
+        return;
+    }
+    log_capture_draw(kTaken, vs);
     auto* t = S.color_tex[0].get();
     end_pass_full_barrier();
     const auto old = tex_layout(t);
