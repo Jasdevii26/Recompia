@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Fixed
+- **ROG Xbox Ally X**: it is recognised as a handheld, so the automatic operation mode picks the game's handheld graphics. On processors with performance and efficiency cores, the performance cores now go to the console's first cores. Update: **Set up again**, shaders are kept.
+
 ### Added (World Server)
 - **Clean-room server-authoritative world client (`recompia-world`)**: rebuilt the world client from the ground up so the server owns all world, inventory, economy, and progression state while the client acts as a pure renderer and input sender.
 - **Native in-game UI across all menus**:
