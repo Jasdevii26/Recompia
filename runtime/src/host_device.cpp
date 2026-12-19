@@ -57,8 +57,9 @@ bool detect(std::string* why) {
     const std::string product = smbios("SystemProductName", "product_name"), family = smbios("SystemFamily", "product_family");
     // Steam Deck LCD / OLED. The Go S's product names are SKU codes (83N6, ...), its family names the model: "Legion Go S 8APU1".
     // ROG Ally and Ally X: product "ROG Ally RC71L_RC71L" / "ROG Ally X RC72LA_RC72LA", family "ROG Ally" (read on an Ally under CachyOS).
+    // ROG Xbox Ally X: product "ROG Xbox Ally X RC73XA_RC73XA", family "ROG Xbox Ally X" (read on one under Windows 11).
     if (product == "jupiter" || product == "galileo" || family.rfind("legion go s", 0) == 0 || product.rfind("rog ally", 0) == 0 ||
-        family.rfind("rog ally", 0) == 0)
+        family.rfind("rog ally", 0) == 0 || product.rfind("rog xbox ally", 0) == 0 || family.rfind("rog xbox ally", 0) == 0)
         return *why = "board " + product + " / " + family, true;
     *why = "not a known handheld (board '" + product + "' / '" + family + "')";
     return false;
