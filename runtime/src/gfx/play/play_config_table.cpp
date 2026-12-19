@@ -183,7 +183,7 @@ std::string write_aspect(const Settings& s) {
 bool read_quality_preset(const std::string&, const std::string& v, Settings* s, std::string* msg) {
     const QualityPresetInfo* q = find_quality_preset(v);
     if (!q) {
-        *msg = "quality_preset must be switch2, high, ultra, steamdeck, legion_go_s, laptop, desktop or custom, got '" + v + "'";
+        *msg = "quality_preset must be switch2, high, ultra, steamdeck, legion_go_s, ally_x_quality, ally_x_balanced, ally_x_battery, laptop, desktop or custom, got '" + v + "'";
         return false;
     }
     s->display.quality_preset = q->id;

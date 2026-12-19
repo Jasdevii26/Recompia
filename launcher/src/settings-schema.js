@@ -146,6 +146,9 @@ export const QUALITY_PRESETS = [
   { id: 'ultra', label: t('Ultra'), lod_bias: -1, anisotropy: 16, shadow_quality: 'very_high', aa: 'smaa_ultra' },
   { id: 'steamdeck', label: t('Steam Deck'), lod_bias: 0, anisotropy: 4, shadow_quality: 'default', aa: 'off', render_scale: 75, fps_limit: 40 },
   { id: 'legion_go_s', label: t('Legion Go S'), lod_bias: 0, anisotropy: 8, shadow_quality: 'default', aa: 'off', render_scale: 80, fps_limit: 60 },
+  { id: 'ally_x_quality', label: t('Ally X Quality'), lod_bias: -0.5, anisotropy: 16, shadow_quality: 'high', aa: 'smaa_high', render_scale: 100, fps_limit: 60 },
+  { id: 'ally_x_balanced', label: t('Ally X Balanced'), lod_bias: -0.5, anisotropy: 8, shadow_quality: 'default', aa: 'smaa_high', render_scale: 100, fps_limit: 60 },
+  { id: 'ally_x_battery', label: t('Ally X Battery'), lod_bias: 0, anisotropy: 4, shadow_quality: 'default', aa: 'off', render_scale: 85, fps_limit: 60 },
   { id: 'laptop', label: t('Laptop'), lod_bias: 0, anisotropy: 4, shadow_quality: 'default', aa: 'off', render_scale: 75, fps_limit: 60 },
   { id: 'desktop', label: t('Desktop PC'), lod_bias: -0.5, anisotropy: 16, shadow_quality: 'very_high', aa: 'smaa_high', render_scale: 0, fps_limit: 60 },
 ];
