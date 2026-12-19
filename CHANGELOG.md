@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Display
+- **FSR 3 frame generation** (Windows, off by default): with the FSR 3 or SGSR 2 upscaler, **Frame Generation 2x** adds one generated frame between two real ones, so the screen shows about twice the frames the game renders; the HUD is taken from the real frames. It needs AMD's `amd_fidelityfx_framegeneration_vk.dll` (FidelityFX SDK v2.4.0) in the game's `upscalers\fsr3` folder. The crash at start on AMD integrated graphics that took it out of 0.10.3 is fixed. Needs **Set up again**; saves and shaders are kept
+
 ### Added (World Server)
 - **Clean-room server-authoritative world client (`recompia-world`)**: rebuilt the world client from the ground up so the server owns all world, inventory, economy, and progression state while the client acts as a pure renderer and input sender.
 - **Native in-game UI across all menus**:

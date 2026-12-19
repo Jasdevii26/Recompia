@@ -180,6 +180,18 @@ public:
     // (the keep-alive's) uses it, so it has no mutex.
     VkQueue aux_compute_queue() const { return aux_queue_; }
     uint32_t aux_compute_family() const { return aux_family_; }
+    // The three more queues AMD's frame-generation swapchain asks for (extras/framegen_ffx.h), each one nobody else uses: one that computes, one
+    // that presents, one that only acquires images. Made with the device when FSR 3 frame generation is wanted at start-up and the GPU has
+    // them; otherwise `ok` is false. AMD's code uses them from its own threads.
+    struct ExtraQueue {
+        VkQueue queue = VK_NULL_HANDLE;
+        uint32_t family = 0;
+    };
+    struct FrameGenQueues {
+        ExtraQueue async_compute, present, acquire;
+        bool ok = false;
+    };
+    const FrameGenQueues& framegen_queues() const { return framegen_queues_; }
     VmaAllocator allocator() const { return vma_; }
     VkSurfaceKHR surface() const { return surface_; }              // null when headless
     bool headless() const { return surface_ == VK_NULL_HANDLE; }
@@ -263,6 +275,7 @@ private:
     uint32_t queue_family_ = 0;
     VkQueue aux_queue_ = VK_NULL_HANDLE;
     uint32_t aux_family_ = UINT32_MAX;
+    FrameGenQueues framegen_queues_;
     uint32_t timestamp_valid_bits_ = 0;
     std::mutex queue_mutex_;
     VmaAllocator vma_ = nullptr;

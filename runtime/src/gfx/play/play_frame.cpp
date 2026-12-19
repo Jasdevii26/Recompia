@@ -2,6 +2,7 @@
 // Play mode: the frame-boundary hook (update_hook), the keep-alive pump and the on-screen keyboard service.
 #include "play_state.h"
 #include "extras/dlssg.h"
+#include "extras/framegen_ffx.h"
 
 namespace nxrt::play {
 using namespace detail;
@@ -220,6 +221,7 @@ int update_hook(::Ctx*, uint64_t, void*) {
     // Dialogue and menus can stop gameplay input while the world is still being rendered.
     // prepare() checks for a fresh DLSS evaluation and rejects repeated frames.
     if (extras::dlssg::ready()) extras::dlssg::gameplay(pi != 0 && !overlay_visible && !platform::minimized());
+    if (extras::fsrfg::ready()) extras::fsrfg::gameplay(pi != 0 && !overlay_visible && !platform::minimized());
     if (overlay_visible && !st.overlay_was_visible) st.engine->release_all(now);
     st.overlay_was_visible = overlay_visible;
 

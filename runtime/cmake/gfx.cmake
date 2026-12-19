@@ -44,7 +44,7 @@ file(GLOB_RECURSE NXRT_GFX_SOURCES CONFIGURE_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR
 # reports the backend unavailable; the callers then fall back as they do when the SDK is missing at run time (FSR 1 for NIS, no temporal pass
 # for DLSS / FSR 3). The replay only sees the common interfaces (temporal.h, spatial_upscaler.h). FSR 1 is always built.
 option(NXRT_UPSCALER_DLSS "NVIDIA DLSS / DLAA through Streamline (extras/temporal_dlss.cpp)" ON)
-option(NXRT_UPSCALER_FSR3 "AMD FSR 3.1 through the FidelityFX API (extras/temporal_ffx.cpp)" ON)
+option(NXRT_UPSCALER_FSR3 "AMD FSR 3.1 through the FidelityFX API: upscaling (extras/temporal_ffx.cpp), and frame generation on Windows (extras/framegen_ffx.cpp)" ON)
 option(NXRT_UPSCALER_NIS "NVIDIA Image Scaling (extras/nis_spatial.cpp)" ON)
 if(NOT NXRT_WINDOWS)
     # The vendor SDKs ship Windows binaries only, and the DXGI/GDI HDR query is Win32: the stubs are used and the non-Windows HDR
@@ -81,6 +81,10 @@ endforeach()
 add_library(nxrt_gfx STATIC ${NXRT_GFX_SOURCES})
 if(NXRT_UPSCALER_DLSS)
     target_compile_definitions(nxrt_gfx PRIVATE NXRT_DLSSG=1)
+endif()
+# FSR 3 frame generation: the signed DLLs only (the Linux build's SDK sources have no frame generation); otherwise framegen_ffx.cpp's stubs.
+if(NXRT_UPSCALER_FSR3 AND NXRT_WINDOWS)
+    target_compile_definitions(nxrt_gfx PRIVATE NXRT_FFX_FG=1)
 endif()
 # The About page of the F1 menu shows the commit this build was made from (read when CMake configures; absent without git).
 find_package(Git QUIET)
