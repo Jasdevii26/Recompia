@@ -6,6 +6,10 @@
 #include "extras/dlssg.h"
 #include "extras/framegen_ffx.h"
 
+#include <algorithm>
+#include <string>
+#include <vector>
+
 namespace nxrt::nvn::be::gpu {
 
 namespace {
@@ -38,9 +42,33 @@ static bool into_presented() {
 }
 
 // The frame-generation backends' picture before the HUD (extras/hudless.h): DLSS Frame Generation or FSR 3 frame generation, whichever runs.
+// Each distinct draw is logged once (at most 16 of each kind), so a tester log shows which draw the copy was taken before and whether a
+// blended draw without vertex inputs (a HUD element drawn from a buffer, which the rule above does not count as 2D) reached the
+// presented picture first: such a draw is then in the HUD-less copy, and frame generation moves it with the scene.
+void log_capture_draw(bool taken, const ShaderInfo* vs) {
+    static std::vector<std::string> seen;
+    static int counts[2] = {};
+    const ShaderInfo* fs = S.stage[kFragment];
+    std::string key = std::string(taken ? "t " : "m ") + (vs ? vs->hash : "-") + " " + (fs ? fs->hash : "-");
+    if (counts[taken] >= 16 || std::find(seen.begin(), seen.end(), key) != seen.end()) return;
+    seen.push_back(key);
+    ++counts[taken];
+    if (taken)
+        NXLOG_I("nvn.replay", "frame generation: HUD-less copy taken before draw vs %s fs %s (%u colour targets, blend mask %#x)",
+                vs ? vs->hash.c_str() : "-", fs ? fs->hash.c_str() : "-", S.ncolor, static_cast<unsigned>(S.color.blend_enable_mask));
+    else
+        NXLOG_I("nvn.replay", "frame generation: blended draw into the presented picture before the HUD-less copy, not counted as 2D (no vertex "
+                "inputs): vs %s fs %s; it stays in the copy and is interpolated with the scene", vs ? vs->hash.c_str() : "-", fs ? fs->hash.c_str() : "-");
+}
+
 void capture_before_ui(const ShaderInfo* vs) {
     const bool dlss = extras::dlssg::needs_capture(), fsr = extras::fsrfg::needs_capture();
-    if ((!dlss && !fsr) || !vs || vs->refl.vertex_inputs().empty() || g_xfb.active || !into_presented()) return;
+    if ((!dlss && !fsr) || g_xfb.active || !into_presented()) return;
+    if (!vs || vs->refl.vertex_inputs().empty()) {
+        if (S.color.blend_enable_mask & 1) log_capture_draw(false, vs);
+        return;
+    }
+    log_capture_draw(true, vs);
     auto* t = S.color_tex[0].get();
     end_pass_full_barrier();
     const auto old = tex_layout(t);
