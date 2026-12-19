@@ -46,6 +46,10 @@ struct State {
     ffxQueryDescSwapchainReplacementFunctionsVK fns = {};
     bool native = false;
     VkSwapchainKHR live = VK_NULL_HANDLE;       // the swapchain AMD's code made and has not been told to destroy
+    // fg_create destroyed the renderer's old swapchain itself; the renderer's destroy of that old handle, which follows the create, is
+    // then ignored. AMD's code can hand the new swapchain the old one's address, so the handle alone cannot tell them apart (crash
+    // on start: the new swapchain was destroyed in place of the old one, then 0 images).
+    VkSwapchainKHR retired = VK_NULL_HANDLE;
     VkExtent2D extent = {};
     VkFormat format = VK_FORMAT_UNDEFINED;
     VkColorSpaceKHR color_space = VK_COLOR_SPACE_SRGB_NONLINEAR_KHR;

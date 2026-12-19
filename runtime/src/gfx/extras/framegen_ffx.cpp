@@ -178,11 +178,21 @@ void destroy_live(VkDevice device, const VkAllocationCallbacks* alloc) {
 VKAPI_ATTR VkResult VKAPI_CALL fg_create(VkDevice device, const VkSwapchainCreateInfoKHR* ci_in, const VkAllocationCallbacks* alloc, VkSwapchainKHR* out) {
     VkSwapchainCreateInfoKHR ci = *ci_in;
     if (!g.native) {
+        g.retired = VK_NULL_HANDLE;
         if (g.live) {
+            const VkSwapchainKHR was = g.live;
             g.dev->wait_idle();
             destroy_live(device, alloc);
+            if (ci_in->oldSwapchain == was)
+                g.retired = was;
+            else
+                NXLOG_W(kTag, "a swapchain is made while AMD's %p lives and is not named as the old one: it was destroyed first",
+                        reinterpret_cast<void*>(was));
         }
         if (make(&ci, alloc, out)) {
+            if (g.retired && *out == g.retired)
+                NXLOG_I(kTag, "the new frame generation swapchain has the old one's handle %p: the renderer's destroy of the old one is skipped",
+                        reinterpret_cast<void*>(*out));
             g.live = *out;
             g.extent = ci.imageExtent;
             g.format = ci.imageFormat;
@@ -201,6 +211,11 @@ VKAPI_ATTR VkResult VKAPI_CALL fg_create(VkDevice device, const VkSwapchainCreat
 
 VKAPI_ATTR void VKAPI_CALL fg_destroy(VkDevice device, VkSwapchainKHR sc, const VkAllocationCallbacks* alloc) {
     if (!sc) return;
+    if (g.retired && sc == g.retired) {   // the old swapchain of the last fg_create, destroyed there (its handle may equal the live one's)
+        g.retired = VK_NULL_HANDLE;
+        NXLOG_I(kTag, "the old swapchain %p was destroyed when the new one was made: nothing to do", reinterpret_cast<void*>(sc));
+        return;
+    }
     if (sc == g.live) {
         if (g.native) NXLOG_W(kTag, "AMD's swapchain outlived the fallback: destroyed now");
         destroy_live(device, alloc);
