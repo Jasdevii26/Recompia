@@ -3,6 +3,7 @@
 // backend call (temporal.h).
 #include "extras/temporal.h"
 #include "extras/dlssg.h"
+#include "extras/framegen_ffx.h"
 #include "extras/fsr1_spatial.h"
 
 #include <algorithm>
@@ -654,6 +655,7 @@ VkImageView temporal_evaluate(void* gfx_device, VkCommandBuffer cb, VkImageView 
                        reset, setup_reset, ms > 250.0, camera_dot < 0.9, distance_sq > cut_limit * cut_limit, evaluated);
     }
     if (!evaluated) return VK_NULL_HANDLE;
+    fsrfg::prepare(cb, f);     // FSR 3 frame generation takes the same depth, motion vectors and camera (framegen_ffx.h); nothing while it is not running
     barrier(cb, s.output.img.image, VK_IMAGE_LAYOUT_GENERAL, any, VK_ACCESS_2_MEMORY_WRITE_BIT,
             VK_PIPELINE_STAGE_2_FRAGMENT_SHADER_BIT | VK_PIPELINE_STAGE_2_COMPUTE_SHADER_BIT, VK_ACCESS_2_SHADER_READ_BIT);
 

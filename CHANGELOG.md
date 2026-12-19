@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+### Display
+- **FSR 3 frame generation** (Windows, off by default): with the FSR 3 or SGSR 2 upscaler, **Frame Generation 2x** adds one generated frame between two real ones, so the screen shows about twice the frames the game renders; the HUD is taken from the real frames. It needs AMD's `amd_fidelityfx_framegeneration_vk.dll` (FidelityFX SDK v2.4.0) in the game's `upscalers\fsr3` folder. The crash at start on AMD integrated graphics that took it out of 0.10.3 is fixed. Needs **Set up again**; saves and shaders are kept
+- **ROG Xbox Ally X graphics presets**: Ally X Quality (plugged in), Ally X Balanced and Ally X Battery in Settings > Quality Preset, the F1 Graphics page and the launcher. All three aim at 60 fps on the Ally X's 1080p screen.
+
+### Fixed
+- **ROG Xbox Ally X**: it is recognised as a handheld, so the automatic operation mode picks the game's handheld graphics. On processors with performance and efficiency cores, the performance cores now go to the console's first cores. Update: **Set up again**, shaders are kept.
+
 ### Added (World Server)
 - **Clean-room server-authoritative world client (`recompia-world`)**: rebuilt the world client from the ground up so the server owns all world, inventory, economy, and progression state while the client acts as a pure renderer and input sender.
 - **Native in-game UI across all menus**:

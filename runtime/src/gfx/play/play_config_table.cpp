@@ -183,7 +183,7 @@ std::string write_aspect(const Settings& s) {
 bool read_quality_preset(const std::string&, const std::string& v, Settings* s, std::string* msg) {
     const QualityPresetInfo* q = find_quality_preset(v);
     if (!q) {
-        *msg = "quality_preset must be switch2, high, ultra, steamdeck, legion_go_s, laptop, desktop or custom, got '" + v + "'";
+        *msg = "quality_preset must be switch2, high, ultra, steamdeck, legion_go_s, ally_x_quality, ally_x_balanced, ally_x_battery, laptop, desktop or custom, got '" + v + "'";
         return false;
     }
     s->display.quality_preset = q->id;
@@ -369,7 +369,7 @@ const SettingDef kTable[] = {
     {ROW("upscale", "aa", Choice), ENUM(extras.upscale.aa, extras::AaMode), .words = kAaWords, .nxrt_key = "upscale.aa",
      .doc = "Anti-aliasing of the 3D scene: SMAA on the HDR scene before the tone map (the HUD and the menus are not filtered)."},
     {ROW("upscale", "frame_generation", Custom), CUSTOM(read_frame_generation, write_frame_generation), .words = kFrameGenerationWords, .syntax = "choice",
-     .doc = "NVIDIA DLSS Frame Generation with DLSS or DLAA (restart). 3x falls back to 2x on GPUs without multi-frame support."},
+     .doc = "Frame generation (restart): NVIDIA DLSS Frame Generation with DLSS or DLAA, where 3x falls back to 2x on GPUs without multi-frame support; AMD FSR 3 frame generation with fsr3 or sgsr2, 2x only (needs amd_fidelityfx_framegeneration_vk.dll in upscalers\\fsr3)."},
     {ROW("upscale", "quality", Choice), ENUM(extras.upscale.quality, extras::UpscaleQuality), .words = kUpscaleQualityWords,
      .nxrt_key = "upscale.quality", .doc = "The temporal modes' render scale preset."},
     {ROW("upscale", "sharpness", Real), REAL(extras.upscale.sharpness), .lo = 0.0, .hi = 1.0, .ranged = true, .exact = true,

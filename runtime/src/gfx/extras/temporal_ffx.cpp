@@ -6,6 +6,7 @@
 
 #include "extras/temporal.h"
 #include "extras/temporal_ffx_api.h"
+#include "extras/ffx_vk.h"
 #include "nxrt/gfx.h"
 #include "nxrt/log.h"
 
@@ -22,31 +23,7 @@ void on_message(uint32_t type, const wchar_t* msg) {
     else NXLOG_W(kTag, "%s", s.c_str());
 }
 
-// The FidelityFX Vulkan backend asks for some functions by their extension name (vkGetBufferMemoryRequirements2KHR); the runtime's
-// Vulkan 1.3 device has them as core functions without enabling those extensions, where the extension name returns null.
-VKAPI_ATTR PFN_vkVoidFunction VKAPI_CALL device_proc(VkDevice d, const char* name) {
-    if (PFN_vkVoidFunction f = vkGetDeviceProcAddr(d, name)) return f;
-    const std::string n = name;
-    return n.size() > 3 && n.compare(n.size() - 3, 3, "KHR") == 0 ? vkGetDeviceProcAddr(d, n.substr(0, n.size() - 3).c_str()) : nullptr;
-}
-
-FfxApiResource resource(const TemporalImage& t, uint32_t state, uint32_t usage) {
-    FfxApiResource r = {};
-    r.resource = reinterpret_cast<void*>(t.image);
-    r.state = state;
-    r.description.type = FFX_API_RESOURCE_TYPE_TEXTURE2D;
-    r.description.format = t.format == VK_FORMAT_R16G16B16A16_SFLOAT ? FFX_API_SURFACE_FORMAT_R16G16B16A16_FLOAT
-                         : t.format == VK_FORMAT_R16G16_SFLOAT     ? FFX_API_SURFACE_FORMAT_R16G16_FLOAT
-                         : t.format == VK_FORMAT_R32_SFLOAT        ? FFX_API_SURFACE_FORMAT_R32_FLOAT
-                                                                   : FFX_API_SURFACE_FORMAT_UNKNOWN;
-    r.description.width = t.width;
-    r.description.height = t.height;
-    r.description.depth = 1;
-    r.description.mipCount = 1;
-    r.description.flags = FFX_API_RESOURCE_FLAGS_NONE;
-    r.description.usage = usage;
-    return r;
-}
+FfxApiResource resource(const TemporalImage& t, uint32_t state, uint32_t usage) { return ffx_resource(t.image, t.format, t.width, t.height, state, usage); }
 
 class Ffx final : public TemporalBackend {
 public:
@@ -106,7 +83,7 @@ private:
         be.header.type = FFX_API_CREATE_CONTEXT_DESC_TYPE_BACKEND_VK;
         be.deviceContext.vkDevice = dev_->device();
         be.deviceContext.vkPhysicalDevice = dev_->physical();
-        be.deviceContext.vkDeviceProcAddr = device_proc;
+        be.deviceContext.vkDeviceProcAddr = ffx_device_proc;
         ffxCreateContextDescUpscale cd = {};
         cd.header.type = FFX_API_CREATE_CONTEXT_DESC_TYPE_UPSCALE;
         cd.header.pNext = &be.header;
@@ -121,7 +98,7 @@ private:
             old.header.type = FFX_API_CREATE_CONTEXT_DESC_TYPE_BACKEND_VK_DEPRECATED;
             old.vkDevice = dev_->device();
             old.vkPhysicalDevice = dev_->physical();
-            old.vkDeviceProcAddr = device_proc;
+            old.vkDeviceProcAddr = ffx_device_proc;
             cd.header.pNext = &old.header;
             ctx_ = nullptr;
             r = api_.create(&ctx_, &cd.header, nullptr);

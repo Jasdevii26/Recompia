@@ -80,6 +80,12 @@ constexpr Preset kPresets[] = {
     {"ultra", -1.0, 16, false, 0, 0, gfx::ShadowQuality::VeryHigh, extras::AaMode::SmaaUltra},
     {"steamdeck", 0.0, 4, true, 75, 40, gfx::ShadowQuality::Default, extras::AaMode::Off},    // 1440 x 810 for the 1280 x 800 screen; 40 fps. The preset does not set vsync: with vsync off (the default) the limiter runs at 40 on its own clock whatever the refresh rate. Only with vsync on does the cap snap ([display] fps_snap): 40 where the refresh is a multiple (80 Hz OLED / 40 Hz LCD in Steam's Performance menu), else the next divisor down (30 at 90 Hz and at 60 Hz)
     {"legion_go_s", 0.0, 8, true, 80, 60, gfx::ShadowQuality::Default, extras::AaMode::Off},  // 1536 x 864 for the 1920 x 1200 screen, 60 fps
+    // ROG Xbox Ally X (Ryzen Z2 Extreme, 1920 x 1080 at up to 120 Hz). The game is held back by its CPU thread there (15 to 19 ms a frame
+    // at 1080p with the console's picture, 56 to 59 fps plugged in): the GPU has room, so the three spend it on picture and stop where
+    // the GPU would start to cost frames. All at the screen's full size; the frame limit is a divisor of 120 Hz.
+    {"ally_x_quality", -0.5, 16, true, 100, 60, gfx::ShadowQuality::High, extras::AaMode::SmaaHigh},   // plugged in
+    {"ally_x_balanced", -0.5, 8, true, 100, 60, gfx::ShadowQuality::Default, extras::AaMode::SmaaHigh},
+    {"ally_x_battery", 0.0, 4, true, 85, 60, gfx::ShadowQuality::Default, extras::AaMode::Off},     // 1632 x 918: the GPU's share of the power budget goes to the CPU thread
     {"laptop", 0.0, 4, true, 75, 60, gfx::ShadowQuality::Default, extras::AaMode::Off},       // integrated / entry graphics: fewer pixels, 60 fps
     // a dedicated GPU: the window's size (at least 1080p), 60 fps (the console's rate); High shadows on a 4 GB card (3x maps run it out of memory)
     {"desktop", -0.5, 16, true, 0, 60, gfx::ShadowQuality::VeryHigh, extras::AaMode::SmaaHigh, gfx::ShadowQuality::High},
@@ -393,7 +399,7 @@ void install(const FeatureInstall& in) {
     if (settings::is_set(settings::Key::QualityPreset)) {
         const std::string n = settings::get_str(settings::Key::QualityPreset);
         s.ini_preset = find_preset(n);
-        if (!s.ini_preset) NXLOG_W(kTag, "quality: [pkp] quality_preset '%s' is not switch2, high, ultra, steamdeck, legion_go_s, laptop or desktop: ignored", n.c_str());
+        if (!s.ini_preset) NXLOG_W(kTag, "quality: [pkp] quality_preset '%s' is not switch2, high, ultra, steamdeck, legion_go_s, ally_x_quality, ally_x_balanced, ally_x_battery, laptop or desktop: ignored", n.c_str());
     }
     apply(set);
     {

@@ -15,6 +15,7 @@
 #include "nxrt/present_timing.h"
 #include "extras/output_pass.h"
 #include "extras/dlssg.h"
+#include "extras/framegen_ffx.h"
 #include "nxrt/frame_limiter.h"
 #include "nxrt/gauge.h"
 #include "nxrt/gfx_tuning.h"
@@ -152,7 +153,7 @@ void present_on_render_thread(Window* w, int index, bool again) {
     // size: the temporal pass has rebuilt the scene at the render size, and the rest of the way should not be a plain bilinear stretch.
     const bool fsr1_out = extras::upscale_mode() == extras::UpscaleMode::Fsr1 ||
                           (extras::upscale_temporal() && (fi.extent.width > e.width || fi.extent.height > e.height));
-    if (op && (extras::dlssg::ready() || hs.scene_hdr || hs.output != extras::OutputKind::Sdr8 || fsr1_out ||
+    if (op && (extras::dlssg::ready() || extras::fsrfg::ready() || hs.scene_hdr || hs.output != extras::OutputKind::Sdr8 || fsr1_out ||
                extras::upscale_mode() == extras::UpscaleMode::Nis || pic.active || cm_on)) {
         extras::OutputParams prm;
         prm.src = src;
@@ -176,6 +177,7 @@ void present_on_render_thread(Window* w, int index, bool again) {
         prm.color_matrix = cm_on;
         if (cm_on) std::copy(std::begin(cm), std::end(cm), prm.cm);
         if (extras::dlssg::ready()) extras::dlssg::prepare(device(), fi.cmd, tex_image(t), rend->format(), fi.extent, prm, again);
+        if (extras::fsrfg::ready()) extras::fsrfg::present_inputs(device(), fi.cmd, tex_image(t), rend->format(), fi.extent, prm, again);
         op->record(fi.cmd, fi.view, rend->format(), fi.extent, prm);
     } else {
         pp->record(fi.cmd, fi.view, fi.extent, src, VkExtent2D{e.width, e.height}, crop, keep_aspect());

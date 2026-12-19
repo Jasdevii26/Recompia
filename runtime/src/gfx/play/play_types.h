@@ -204,7 +204,7 @@ struct DisplaySettings {
     bool bloom = true;
     bool chromatic_aberration = true;
     // Games with quality hooks (play_game.h kDisplayOptQuality, live): the preset names the set of values last picked on the F1 page
-    // (switch2, high, ultra, steamdeck, legion_go_s, laptop, desktop; custom after a single change, quality_presets() below).
+    // (switch2, high, ultra, steamdeck, legion_go_s, ally_x_quality, ally_x_balanced, ally_x_battery, laptop, desktop; custom after a single change, quality_presets() below).
     std::string quality_preset = "switch2";
     // ---- S38 GPU paths, at the next start; [nvn] pool_mirror and pass_barriers in the game's ini or the environment win over these.
     bool fast_gpu_memory = true;   // device-local copies of the pools draws read ([nvn] pool_mirror = on)

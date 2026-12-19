@@ -116,6 +116,8 @@ struct Overlay::Impl {
     FpsStats stats;
     double text_s = -1e9;                 // time of the last text refresh, seconds (far past: refresh at once)
     FpsStats::Snapshot snap;              // the snapshot taken at text_s
+    uint64_t shown_count = 0;             // FSR 3 frame generation: the presents counted at shown_s, for the frames shown per second
+    double shown_s = -1, shown_fps = 0;
     // a phone has one more line in detail Full: the live 3D resolution (overlay_hud.cpp)
     static constexpr int kCounterLines = facts::kPhone ? 9 : 8;
     std::string counter_lines[kCounterLines];

@@ -102,7 +102,7 @@ inline constexpr Spec kSpecs[] = {
     live(b(TouchCameraInvertX, "touch_camera_invert_x", false, "Touch screen: a drag to the left turns the camera right.")),
     live(b(TouchCameraInvertY, "touch_camera_invert_y", false, "Touch screen: a drag up tilts the camera down.")),
     live(i(TouchPromptSize, "touch_prompt_size", 150, 100, 200, "Touch screen: how large the button prompts are drawn, in percent.")),
-    unset_by_default(s(QualityPreset, "quality_preset", "switch2", "switch2 high ultra steamdeck legion_go_s laptop desktop",
+    unset_by_default(s(QualityPreset, "quality_preset", "switch2", "switch2 high ultra steamdeck legion_go_s ally_x_quality ally_x_balanced ally_x_battery laptop desktop",
                        "When set, the graphics preset (wins over the F1 page's).")),
     d(FogStrength, "fog_strength", 1.0, 0.0, 1.5, "Multiplier on the height fog's amount."),
     b(ExposureScaled, "exposure_scaled", true, "The exposure histogram measures the scene at the size it is rendered (off: the full 1080p layout, slower, same brightness)."),

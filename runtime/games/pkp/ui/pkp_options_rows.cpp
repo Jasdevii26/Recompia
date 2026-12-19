@@ -287,7 +287,8 @@ constexpr Row kDisplay[] = {
 constexpr Row kPerformance[] = {
     when(dynamic("Upscaler", "How the picture is enlarged from a lower resolution. FSR 3, DLSS and SGSR 2 build a sharper picture from several frames (DLSS and DLAA apply after a restart).",
                  upscaler_text, upscaler_max, upscaler_get, upscaler_set), not_phone),
-    when(choice("DLSS Frame Generation", "With DLSS or DLAA, 2x adds one frame per render and 3x adds two. Falls back to 2x if multi-frame generation is unavailable. Restart to apply.",
+    when(choice("Frame Generation", "Adds generated frames between rendered ones. With DLSS or DLAA: 2x adds one frame, 3x adds two (2x without multi-frame support). "
+                "With FSR 3 or SGSR 2: AMD FSR 3, 2x (3x runs as 2x); needs amd_fidelityfx_framegeneration_vk.dll in the upscalers\\fsr3 folder. Restart to apply.",
                 {"Off", "2x", "3x"}, 3, ROW_INT(extras.upscale.frame_generation), true), not_phone),
     when(number("Sharpness", "How much FSR 1, FSR 3 or SGSR 2 sharpens the picture.", 0, 20, "%.2f", 0, 0.05, ROW_STEP(extras.upscale.sharpness, 0.0, 0.05)), not_phone),
     // a phone's Upscaler and its Sharpness sit here too, at the same place as the desktop's (the Display tab keeps Resolution)
