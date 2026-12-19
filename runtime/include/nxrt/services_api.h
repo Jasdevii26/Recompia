@@ -38,6 +38,10 @@ int64_t romfs_game_read(const std::string& path, uint64_t offset, void* buf, uin
 void romfs_game_release();
 // fn runs after every successful Commit of a save data file system, on the committing thread (the game's). One listener; null: none.
 void set_save_commit_listener(void (*fn)());
+// More listeners of the same commits, for game modules (the mods host holds the one above): run after it, in the order added. Up to
+// three; false when all are taken. remove takes fn out again (nothing when it is not there). Any thread.
+bool add_save_commit_listener(void (*fn)());
+void remove_save_commit_listener(void (*fn)());
 // fn names the files of a save data file system that a commit leaves as they are committed: called with the save's host folder (UTF-8)
 // and a file's path in it ('/' separated, no leading '/': "G00/A.BIN"), true holds that file. A held file's changes since the last
 // commit (written, created, deleted, or deleted with a folder around it) are dropped at the commit and its committed bytes stay; the
