@@ -242,11 +242,11 @@ bool upscale_temporal() {
 }
 
 FrameGenKind frame_generation_kind(const UpscaleSettings& u) {
-    if (u.frame_generation <= 0) return FrameGenKind::None;
+    if (u.frame_generation <= 0) return FrameGenKind::Off;
     const UpscaleMode m = upscale_mode_enabled(u.mode);
     if (m == UpscaleMode::Dlss || m == UpscaleMode::Dlaa) return FrameGenKind::Dlss;
     if (m == UpscaleMode::Fsr3 || m == UpscaleMode::Sgsr2) return FrameGenKind::Fsr3;
-    return FrameGenKind::None;
+    return FrameGenKind::Off;
 }
 
 int frame_generation_multiplier(const UpscaleSettings& u) {

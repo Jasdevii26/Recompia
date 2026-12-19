@@ -69,7 +69,7 @@ void apply_frame_cap(const Settings& s) {
         // The multiplier of the backend that runs this session (DLSS or FSR 3 frame generation; at most one is ready).
         const auto& u = s.extras.upscale;
         const int multiplier = std::max(extras::dlssg::multiplier(), extras::fsrfg::multiplier());
-        if (hz > 0 && multiplier > 1 && extras::frame_generation_kind(u) != extras::FrameGenKind::None)
+        if (hz > 0 && multiplier > 1 && extras::frame_generation_kind(u) != extras::FrameGenKind::Off)
             cap = nxrt::suggest_vrr_cap(hz) / multiplier;
     }
     // A fixed-refresh panel with vsync (what fps_snap decides, whatever the cap). A phone's panel has several modes and takes the lowest one
