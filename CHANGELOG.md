@@ -2,6 +2,9 @@
 
 ## Unreleased
 
+### Added
+- **Craft from every area's storage** (`[pkp] craft_all_storage`, on by default, game update 3.0.0): crafting stations count and use the items in every storage box of the area you are in and of your other areas. An area counts once the game has saved there with this on; items a craft takes from another area leave its boxes the next time you go there. Off during Link Play and on Cloud Island. **Set up again** (relink, shaders and saves kept).
+
 ### Added (World Server)
 - **Clean-room server-authoritative world client (`recompia-world`)**: rebuilt the world client from the ground up so the server owns all world, inventory, economy, and progression state while the client acts as a pure renderer and input sender.
 - **Native in-game UI across all menus**:

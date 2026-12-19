@@ -343,6 +343,7 @@ export default {
   'Pages per storage box': 'Pages par coffre de rangement',
   'Search in the crafting screen': 'Recherche dans l\'écran de fabrication',
   'Save button in the pause menu': 'Bouton Sauvegarder dans le menu pause',
+  'Craft from every area\'s storage': 'Fabriquer avec le stockage de toutes les zones',
   'Download DLSS?': 'Télécharger DLSS ?',
   'Download': 'Télécharger',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': 'Votre sauvegarde actuelle est d\'abord déplacée dans un dossier de copie, et la source est seulement lue. Une sauvegarde copiée ne peut pas rejoindre son original dans Link Play.',

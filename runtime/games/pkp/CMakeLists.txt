@@ -170,6 +170,8 @@ if(TARGET nxrt_gfx)
         "${_pkp}/ui/pkp_box_tabs_sort.cpp"
         "${_pkp}/ui/pkp_box_tabs_storage.cpp"
         "${_pkp}/ui/pkp_box_tabs_store.cpp"
+        "${_pkp}/ui/pkp_all_storage.cpp"
+        "${_pkp}/ui/pkp_all_storage_ledger.cpp"
         "${_pkp}/ui/pkp_craft.cpp"
         "${_pkp}/ui/pkp_save_now.cpp"
         "${_pkp}/ui/pkp_screens.cpp"

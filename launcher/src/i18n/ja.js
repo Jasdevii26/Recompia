@@ -343,6 +343,7 @@ export default {
   'Pages per storage box': '収納ボックスごとのページ数',
   'Search in the crafting screen': 'クラフト画面での検索',
   'Save button in the pause menu': 'ポーズメニューにセーブボタン',
+  'Craft from every area\'s storage': 'すべてのエリアの収納から作る',
   'Download DLSS?': 'DLSSをダウンロードしますか？',
   'Download': 'ダウンロード',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': '現在のセーブはまずバックアップフォルダーに移動され、元のデータは読み取りのみです。コピーしたセーブは、Link Playで元のセーブと一緒に参加できません。',

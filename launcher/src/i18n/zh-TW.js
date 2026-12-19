@@ -343,6 +343,7 @@ export default {
   'Pages per storage box': '每個收納箱的頁數',
   'Search in the crafting screen': '製作畫面中的搜尋',
   'Save button in the pause menu': '暫停選單中的儲存按鈕',
+  'Craft from every area\'s storage': '使用所有區域的收納製作',
   'Download DLSS?': '要下載 DLSS 嗎？',
   'Download': '下載',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': '你目前的存檔會先移到備份資料夾，來源僅被讀取。複製的存檔無法在 Link Play 中與其原始存檔一同加入。',

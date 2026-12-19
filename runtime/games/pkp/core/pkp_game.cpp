@@ -42,6 +42,7 @@
 #include "render/pkp_quality.h"
 #include "core/pkp_save_uuid.h"
 #include "ui/pkp_save_now.h"
+#include "ui/pkp_all_storage.h"
 #include "render/pkp_shoulder_camera.h"
 #include "ui/pkp_sort.h"
 #include "ui/pkp_box_tabs.h"
@@ -136,6 +137,7 @@ constexpr Entry kEntries[] = {
     mod(&kJumpFeature, JumpMomentum), mod(&kAimFeature, CameraAim), port(&kAimDebugFeature), port(&kTouchFeature), mod(&kTitleFeature, TitleQuit), mod(&kSortFeature, InventorySort),
     mod(&kBoxTabsFeature, BoxTabs),   // shares Sort's screen frame; both hooks let the game frame run
     mod(&kCraftFeature, CraftSearch), mod(&kItemEditFeature, ItemEditor), mod(&kSaveNowFeature, SaveNow),
+    mod(&kAllStorageFeature, CraftAllStorage),
     port(&key_guide::kKeyGuideFeature),
     port(&kOptionsFeature),
     port(&kPlayTimeFeature),
