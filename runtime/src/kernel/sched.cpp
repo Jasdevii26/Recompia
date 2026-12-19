@@ -37,8 +37,8 @@ SchedInfo g_info;
 HANDLE g_slot_mutex = nullptr;
 
 // The physical cores of processor group 0 inside `proc`, fastest first (a hybrid CPU reports a higher EfficiencyClass for its performance cores), each
-// as the mask of its hardware threads inside `proc`. Empty when the system call fails.
-std::vector<uint64_t> core_masks_fastest_first(uint64_t proc) {
+// as the mask of its hardware threads inside `proc`. Empty when the system call fails. `hybrid` = those cores are not all of one class.
+std::vector<uint64_t> core_masks_fastest_first(uint64_t proc, bool* hybrid = nullptr) {
     std::vector<uint64_t> out;
     DWORD len = 0;
     GetLogicalProcessorInformationEx(RelationProcessorCore, nullptr, &len);
@@ -57,6 +57,7 @@ std::vector<uint64_t> core_masks_fastest_first(uint64_t proc) {
     }
     std::stable_sort(cores.begin(), cores.end(), [](const C& a, const C& b) { return a.eff > b.eff || (a.eff == b.eff && (a.mask & (~a.mask + 1)) < (b.mask & (~b.mask + 1))); });
     for (const C& c : cores) out.push_back(c.mask);
+    if (hybrid) *hybrid = !cores.empty() && cores.front().eff != cores.back().eff;
     return out;
 }
 
@@ -217,8 +218,15 @@ void init_locked() {
         }
         if (chosen) {
             int k = 0;
-            for (int b = 63; b >= 0 && k < nc; b--)
-                if (chosen >> b & 1) g_info.host_masks[k++] = 1ull << b;
+            bool hybrid = false;
+            const std::vector<uint64_t> order = core_masks_fastest_first(chosen, &hybrid);   // one hardware thread per core in `chosen`
+            if (hybrid) {   // the performance cores often have the lowest numbers: from the top, they would go to the last console cores
+                NXLOG_I("sched", "console cores: performance and efficiency cores in the slot, the performance cores go to the first console cores");
+                for (size_t i = 0; i < order.size() && k < nc; ++i) g_info.host_masks[k++] = order[i];
+            } else {
+                for (int b = 63; b >= 0 && k < nc; b--)
+                    if (chosen >> b & 1) g_info.host_masks[k++] = 1ull << b;
+            }
             g_info.slot = slot;
             g_info.active = k == nc;
             log_model();

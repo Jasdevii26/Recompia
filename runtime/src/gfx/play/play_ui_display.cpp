@@ -18,6 +18,7 @@
 #include "nxrt/extras.h"
 #include "extras/temporal.h"
 #include "extras/dlssg.h"
+#include "extras/framegen_ffx.h"
 #include "nxrt/frame_limiter.h"
 #include "nxrt/gfx_tuning.h"
 #include "nxrt/host_device.h"
@@ -181,6 +182,18 @@ void upscale_group(Page& p) {
         tip("Restart to apply. 3x requires multi-frame support and falls back to 2x when unavailable.");
         restart_badge();
         if (extras::dlssg::ready()) ImGui::TextDisabled("Current session: %dx", extras::dlssg::multiplier());
+    } else if (u.mode == extras::UpscaleMode::Fsr3 || u.mode == extras::UpscaleMode::Sgsr2) {
+        // FSR 3 generates one frame: Off or 2x (a stored 3x shows and runs as 2x)
+        constexpr const char* modes[] = {"Off", "2x"};
+        int fg = u.frame_generation > 0 ? 1 : 0;
+        if (ImGui::Combo("FSR 3 Frame Generation", &fg, modes, 2)) {
+            u.frame_generation = fg;
+            mark(p);
+        }
+        tip("Restart to apply. Needs amd_fidelityfx_framegeneration_vk.dll in the game's upscalers\\fsr3 folder. Moving objects can show slight "
+            "artifacts: the motion comes from the camera only.");
+        restart_badge();
+        ImGui::TextDisabled("Current session: %s", extras::fsrfg::ready() ? "2x" : "off");
     }
 
     {   // anti-aliasing of the 3D scene: SMAA on the HDR scene before the tone map, so the HUD and the menus stay sharp. Applies with Apply and save.
@@ -401,7 +414,7 @@ void framerate_group(UiHost& host, const LiveStatus& live, Page& p) {
     }
     tip("Refresh rate follows the display. With vsync on, a limit only counts when it is below the refresh rate.");
     const auto& u = p.edit.extras.upscale;
-    const int multiplier = (u.mode == extras::UpscaleMode::Dlss || u.mode == extras::UpscaleMode::Dlaa) ? 1 + u.frame_generation : 1;
+    const int multiplier = extras::frame_generation_multiplier(u);
     if (!nxrt::host_is_phone()) {
         if (int_field("Custom max FPS", &d.fps_cap, -1, 1000, 1, 10)) {
             quality_preset_edited(d, QualityField::FrameLimit);

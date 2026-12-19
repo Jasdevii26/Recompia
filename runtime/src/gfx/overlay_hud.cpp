@@ -3,6 +3,8 @@
 // messages of nxrt/notices.h.
 #include "overlay_impl.h"
 
+#include "extras/framegen_ffx.h"
+
 #include <cstring>
 
 #include <imgui_internal.h>   // RegisterUserTexture, UnregisterUserTexture
@@ -82,7 +84,18 @@ void Overlay::Impl::refresh_counter_text(double now_s) {
     char buf[64];
     counter_n = 0;
     std::fill(std::begin(counter_colors), std::end(counter_colors), IM_COL32(255, 255, 255, 255));
-    if (snap.valid) std::snprintf(buf, sizeof buf, "%.0f FPS", snap.fps);
+    // With FSR 3 frame generation the game renders snap.fps frames and the screen shows more: "60 FPS | FG 120"
+    uint64_t shown = 0;
+    if (extras::fsrfg::present_count(&shown)) {
+        if (shown_s >= 0 && shown >= shown_count && now_s > shown_s) shown_fps = static_cast<double>(shown - shown_count) / (now_s - shown_s);
+        shown_count = shown;
+        shown_s = now_s;
+    } else {
+        shown_s = -1;
+        shown_fps = 0;
+    }
+    if (snap.valid && shown_fps > 0) std::snprintf(buf, sizeof buf, "%.0f FPS | FG %.0f", snap.fps, shown_fps);
+    else if (snap.valid) std::snprintf(buf, sizeof buf, "%.0f FPS", snap.fps);
     else std::snprintf(buf, sizeof buf, "-- FPS");
     counter_lines[counter_n++] = buf;
     if (detail >= 1) {

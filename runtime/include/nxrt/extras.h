@@ -132,6 +132,12 @@ void scene_auto_tick(int player_pct);
 int upscale_scene_scale_player();
 UpscaleQuality upscale_quality();
 bool upscale_temporal();            // the mode is FSR 3, DLSS, DLAA or SGSR 2
+// What [upscale] frame_generation means with these settings: DLSS Frame Generation with DLSS or DLAA (2x or 3x, extras/dlssg.h), FSR 3 frame
+// generation with FSR 3 or SGSR 2 (2x only: it generates one frame; extras/framegen_ffx.h), none with any other mode. Whether it runs in this
+// session is the backend's ready().
+enum class FrameGenKind : uint8_t { Off = 0, Dlss, Fsr3 };   // not "None": an X11 macro on Linux
+FrameGenKind frame_generation_kind(const UpscaleSettings& u);
+int frame_generation_multiplier(const UpscaleSettings& u);   // 1 + the frames generated per rendered frame, as planned
 int quality_percent(UpscaleQuality q);   // the preset's input scale per side in percent (Custom: -1)
 // The part of the game's scene targets that its 3D scene covers, from texel 0, 0, per side (1 = all). A game whose dynamic-resolution path
 // renders the scene into the top-left of full-size targets (the game, for upscale_scene_scale) sets it; its tone-map draw samples the scene
