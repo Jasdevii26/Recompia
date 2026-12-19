@@ -4,6 +4,10 @@
 #include "extras/dlssg.h"
 #include "extras/framegen_ffx.h"
 
+#include <sstream>
+#include <string>
+#include <vector>
+
 namespace nxrt::play {
 using namespace detail;
 namespace detail {
@@ -18,6 +22,35 @@ void busy_pump() {
     if (t - g_last_pump_ms.load(std::memory_order_relaxed) < 100) return;
     g_last_pump_ms.store(t, std::memory_order_relaxed);
     platform::pump_events();
+}
+
+// The settings lines a save changed ("[section] key = value", from format_settings), at most 32, so a tester log says what a Settings
+// screen save did (a tester's Upscaler change that left [upscale] mode as it was could not be told from "settings applied" alone).
+void log_settings_changes(const std::string& before, const std::string& after) {
+    auto lines = [](const std::string& text) {
+        std::vector<std::string> out;
+        std::istringstream in(text);
+        std::string line, section;
+        while (std::getline(in, line)) {
+            if (!line.empty() && line.back() == '\r') line.pop_back();
+            if (line.empty() || line[0] == ';' || line[0] == '#') continue;
+            if (line[0] == '[') { section = line; continue; }
+            out.push_back(section + " " + line);
+        }
+        return out;
+    };
+    const std::vector<std::string> a = lines(before), b = lines(after);
+    int shown = 0, changed = 0;
+    for (const std::string& l : b) {
+        bool same = false;
+        for (const std::string& o : a)
+            if (o == l) { same = true; break; }
+        if (same) continue;
+        ++changed;
+        if (shown < 32) { ++shown; NXLOG_I(kTag, "settings change: %s", l.c_str()); }
+    }
+    if (changed > shown) NXLOG_I(kTag, "settings change: %d more lines not shown", changed - shown);
+    if (changed == 0) NXLOG_I(kTag, "settings change: none (the save wrote the values already in force)");
 }
 
 // Master volume (live). The mute while the window has no focus is set every frame (update_hook) and on focus changes.
@@ -122,6 +155,7 @@ int update_hook(::Ctx*, uint64_t, void*) {
             const std::string old_mode = st.settings.display.window_mode;
             const int old_monitor = st.settings.display.monitor;
             const int old_w = st.settings.display.width, old_h = st.settings.display.height;
+            const std::string old_text = format_settings(st.settings);
             st.settings = s;
             st.settings_epoch++;
             lk.unlock();
@@ -149,6 +183,7 @@ int update_hook(::Ctx*, uint64_t, void*) {
             std::string err;
             if (!save_settings(st.files, s, &err)) NXLOG_W(kTag, "cannot save %s: %s", st.files.shared.c_str(), err.c_str());
             else NXLOG_I(kTag, "settings applied and saved to %s%s%s", st.files.shared.c_str(), st.files.split() ? " and " : "", st.files.player.c_str());
+            log_settings_changes(old_text, format_settings(s));
         }
     }
 
