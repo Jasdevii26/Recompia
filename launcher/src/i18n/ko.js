@@ -346,6 +346,7 @@ export default {
   'Pages per storage box': '보관함당 페이지 수',
   'Search in the crafting screen': '제작 화면에서 검색',
   'Save button in the pause menu': '일시정지 메뉴에 저장 버튼',
+  'Craft from every area\'s storage': '모든 지역의 보관함으로 제작',
   'Download DLSS?': 'DLSS를 다운로드할까요?',
   'Download': '다운로드',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': '현재 세이브가 먼저 백업 폴더로 이동하며, 원본은 읽기만 합니다. 복사한 세이브는 Link Play에서 원본 세이브와 함께 참여할 수 없습니다.',

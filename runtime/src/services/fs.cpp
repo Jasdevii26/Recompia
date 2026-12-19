@@ -11,6 +11,7 @@
 // The commit/recovery design is smo-recomp runtime/fs/nnfs.c (GPL-3.0), see fs_volume.h.
 #define _SILENCE_CXX20_U8PATH_DEPRECATION_WARNING
 #include <algorithm>
+#include <array>
 #include <atomic>
 #include <cstdio>
 #include <cstring>
@@ -56,7 +57,8 @@ struct FsState {
     std::vector<std::string> overlays;                     // fsapi::set_romfs_overlays: mod loaders' folders under [fs] romfs_mod
     std::shared_ptr<fs::RomfsImage> game_rom;              // fsapi::romfs_game_*: the game's own files only (no mod folder)
     bool game_rom_failed = false;
-    std::atomic<void (*)()> commit_listener{nullptr};      // fsapi::set_save_commit_listener
+    // fsapi::set_save_commit_listener (slot 0) and add_save_commit_listener (the others), called in slot order
+    std::array<std::atomic<void (*)()>, 4> commit_listeners{};
     std::map<uint64_t, std::shared_ptr<fs::RomfsImage>> aoc;   // add-on id -> its RomFS image (null: could not be built)
     std::map<std::string, std::weak_ptr<Volume>> saves;   // key -> open volume (one at a time per save)
     std::map<uint64_t, std::string> ids;                  // SaveDataId -> key, for the commands that name a save by id
@@ -496,7 +498,8 @@ std::shared_ptr<Service> make_filesystem(std::shared_ptr<Volume> v, std::string 
                         static_cast<unsigned long long>(ov->dropped_count()));
             trace(ov, label, "Commit", "", r);
             if (r == 0 && v->journalled())   // save data (the RomFS volume is direct): tell the listener the save is on disk
-                if (void (*fn)() = st().commit_listener.load(std::memory_order_acquire)) fn();
+                for (auto& l : st().commit_listeners)
+                    if (void (*fn)() = l.load(std::memory_order_acquire)) fn();
             return r;
         });
         s.add_cmd(11, "GetFreeSpaceSize", [v](Request& req, Response& rsp) -> uint32_t {
@@ -1078,7 +1081,22 @@ void romfs_game_release() {
     st().game_rom.reset();
 }
 
-void set_save_commit_listener(void (*fn)()) { st().commit_listener.store(fn, std::memory_order_release); }
+void set_save_commit_listener(void (*fn)()) { st().commit_listeners[0].store(fn, std::memory_order_release); }
+
+bool add_save_commit_listener(void (*fn)()) {
+    for (size_t i = 1; fn && i < st().commit_listeners.size(); ++i) {
+        void (*none)() = nullptr;
+        if (st().commit_listeners[i].compare_exchange_strong(none, fn, std::memory_order_acq_rel)) return true;
+    }
+    return false;
+}
+
+void remove_save_commit_listener(void (*fn)()) {
+    for (size_t i = 1; fn && i < st().commit_listeners.size(); ++i) {
+        void (*held)() = fn;
+        st().commit_listeners[i].compare_exchange_strong(held, nullptr, std::memory_order_acq_rel);
+    }
+}
 
 void set_save_commit_hold(bool (*fn)(const std::string& root, const std::string& rel)) { fs::Volume::set_commit_hold(fn); }
 

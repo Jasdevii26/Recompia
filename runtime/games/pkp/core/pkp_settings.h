@@ -94,6 +94,8 @@ enum class Key : uint8_t {
     WorldServerId,
     WorldImportUuid,
     WorldPauseWhenEmpty,
+    // crafting from every area's storage boxes (ui/pkp_all_storage.cpp): last, so no other key's number moves
+    CraftAllStorage,
     Count
 };
 

@@ -353,6 +353,7 @@ export default {
   'Pages per storage box': 'Halaman per kotak penyimpanan',
   'Search in the crafting screen': 'Pencarian di layar crafting',
   'Save button in the pause menu': 'Tombol Simpan di menu jeda',
+  'Craft from every area\'s storage': 'Membuat dari penyimpanan semua area',
   'Download DLSS?': 'Unduh DLSS?',
   'Download': 'Unduh',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': 'Save Anda saat ini dipindahkan ke folder cadangan terlebih dahulu, dan sumbernya hanya dibaca. Save hasil salinan tidak dapat bergabung dengan save aslinya di Link Play.',

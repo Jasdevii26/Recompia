@@ -346,6 +346,7 @@ export default {
   'Pages per storage box': '每个储物箱的页数',
   'Search in the crafting screen': '制作界面中的搜索',
   'Save button in the pause menu': '暂停菜单中的保存按钮',
+  'Craft from every area\'s storage': '使用所有区域的收纳制作',
   'Download DLSS?': '下载 DLSS？',
   'Download': '下载',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': '你当前的存档会先移到备份文件夹，来源仅被读取。复制的存档无法在 Link Play 中与其原始存档一同加入。',

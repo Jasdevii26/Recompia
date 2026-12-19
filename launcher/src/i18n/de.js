@@ -346,6 +346,7 @@ export default {
   'Pages per storage box': 'Seiten pro Lagerkiste',
   'Search in the crafting screen': 'Suche im Handwerksbildschirm',
   'Save button in the pause menu': 'Speichern-Schaltfläche im Pausenmenü',
+  'Craft from every area\'s storage': 'Herstellen aus dem Lager aller Gebiete',
   'Download DLSS?': 'DLSS herunterladen?',
   'Download': 'Herunterladen',
   'Your current save moves to a backup folder first, and the source is only read. A copied save cannot join its original in Link Play.': 'Dein aktueller Spielstand wird zuerst in einen Sicherungsordner verschoben, und die Quelle wird nur gelesen. Ein kopierter Spielstand kann in Link Play nicht mit seinem Original zusammen beitreten.',

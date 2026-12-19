@@ -1351,3 +1351,9 @@ entryhook 0x7100a0f920
 entryhook 0x71004c0410
 entryhook 0x7100753d38
 entryhook 0x7100328880
+#   Crafting from every area's storage boxes (ui/pkp_all_storage.cpp), main 3.0.0: in the station's storage count 0x7100f584e4, past its
+#   player and station checks (x8 = the player character, w20 = the item id) and at its one end `mov w0, w20` (w20 = the sum); in a
+#   craft's material take 0x71007d7020, after the container loop and before the bag (u32 still to take at x29 - 0x24)
+midhook 0x7100f58648
+midhook 0x7100f586c8
+midhook 0x71007d7370

@@ -278,6 +278,14 @@
       "defaults": { "pkp/save_now": "1" }
     },
     {
+      "id": "craft_all_storage",
+      "label": "Craft from every area's storage",
+      "group": "Gameplay",
+      "in": "game",
+      "choices": [{ "label": "Off", "set": { "pkp/craft_all_storage": "0" } }, { "label": "On", "set": { "pkp/craft_all_storage": "1" } }],
+      "defaults": { "pkp/craft_all_storage": "1" }
+    },
+    {
       "id": "item_editor",
       "label": "Item editor (experimental)",
       "group": "Gameplay",

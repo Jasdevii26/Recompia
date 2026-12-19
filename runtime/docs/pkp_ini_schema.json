@@ -68,7 +68,8 @@
         {"key": "world_relay", "type": "text", "default": "", "env": "NXRT_PKP_WORLD_RELAY", "scope": "pc", "doc": "With world_mode: optional UDP relay address (host[:port], default port 47621) for NAT traversal. Next start."},
         {"key": "world_server_id", "type": "text", "default": "", "env": "NXRT_PKP_WORLD_SERVER_ID", "scope": "pc", "doc": "With world_relay: server id on the relay (1..32 ASCII letters, digits, '-' or '_'). Next start."},
         {"key": "world_import_uuid", "type": "text", "default": "", "env": "NXRT_PKP_WORLD_IMPORT_UUID", "scope": "pc", "doc": "With world_mode = server: 32-hex player UUID that receives the imported single-player save's bag, money and friendships on first boot (empty: read from the save). Next start."},
-        {"key": "world_pause_when_empty", "type": "bool", "default": "0", "env": "NXRT_PKP_WORLD_PAUSE_WHEN_EMPTY", "scope": "pc", "doc": "With world_mode = server: freeze the world clock, creature AI, and real-time catch-up while zero players are connected. The world date then lags real time permanently by the total time spent paused. Next start."}
+        {"key": "world_pause_when_empty", "type": "bool", "default": "0", "env": "NXRT_PKP_WORLD_PAUSE_WHEN_EMPTY", "scope": "pc", "doc": "With world_mode = server: freeze the world clock, creature AI, and real-time catch-up while zero players are connected. The world date then lags real time permanently by the total time spent paused. Next start."},
+        {"key": "craft_all_storage", "type": "bool", "default": "1", "env": "NXRT_PKP_CRAFT_ALL_STORAGE", "group": "gameplay", "scope": "player", "doc": "Crafting stations count and use the items in every storage box of the area you are in and of the other areas (an area counts once the game has saved there with this on). Items from other areas leave their boxes the next time you go there. Off during Link Play and on Cloud Island. Next start."}
     ]}
   ],
   "retired": [

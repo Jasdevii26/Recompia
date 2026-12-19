@@ -1926,4 +1926,30 @@ constexpr uint64_t kRunnerQty71 = V300(0x1690ull, 0x1678ull);     // runner + u3
 constexpr uint64_t kRunnerQtyCfItem = V300(0x1628ull, 0x1610ull); // runner + u32 item_id, +4 cap, +8 result (0xcf)
 constexpr uint64_t kRunnerVariantOut = V300(0x16dcull, 0x16c4ull);// runner + u32s (0x4a)
 
+// ---- Crafting from every area's storage boxes (ui/pkp_all_storage.cpp; main 3.0.0 only, read from main's code) ----
+// These have no 2.0.1a counterpart mapped: they are 0 there and the module stays off (kAllStorageMapped).
+// The player character keeps the containers its crafting station may use: kNearbyContainers, kNearbyCount entries of kNearbySize bytes
+// {+0 u32 cell key, +4 u16 container id, +6 u8 container type (1..0x23 valid), +7 u8 flags; bit kNearbyKeyed: the id is the u16 at
+// main + kNearbyKeyedId instead}. Filled by the boxes near the station (0x71008481b8 compares the box's cell key).
+// kCraftStorageCount (lane, item id) -> u32 the item in those containers (0 unless the station is a crafting one); the crafting
+// screen's material lines and its can-craft check (0x7100f58a04 = bag + this, capped 9999) read it. Inside it:
+//   kCraftStorageCounting: the player and station checks passed (x8 = the player character, w20 = the item id);
+//   kCraftStorageResult: `mov w0, w20`, every path's end; w20 = the sum (0 on the early refusals, which never reach kCraftStorageCounting).
+// kCraftTake (station, item id, amount, online, ...) takes one material of a craft (0x71007d654c calls it per material line of the
+// recipe: recipe row +4.. u16 ids, +0x1a.. u8 counts, times the amount made): from each listed container (0x71003dcf64 removes slots
+// whose packed word is exactly the id), then the rest from the bag (0x710031741c). kCraftTakeBag: after the container loop; u32 the
+// amount still to take at x29 - kCraftTakeLeft, u32 the online flag at sp + kCraftTakeOnline (bit 0).
+constexpr bool kAllStorageMapped = kGameBuild == 300;
+constexpr uint64_t kNearbyContainers = kAllStorageMapped ? 0xb94c : 0, kNearbySize = 8, kNearbyCount = 9;
+constexpr uint64_t kNearbyId = 4, kNearbyType = 6, kNearbyFlags = 7;
+constexpr uint8_t kNearbyKeyed = 0x40;
+constexpr uint64_t kNearbyKeyedId = kAllStorageMapped ? 0x3653fa8 : 0;
+constexpr uint64_t kCraftStorageCount = kAllStorageMapped ? 0xf584e4 : 0;
+constexpr uint64_t kCraftStorageCounting = kAllStorageMapped ? 0xf58648 : 0;
+constexpr uint64_t kCraftStorageResult = kAllStorageMapped ? 0xf586c8 : 0;
+constexpr uint64_t kCraftTake = kAllStorageMapped ? 0x7d7020 : 0;
+constexpr uint64_t kCraftTakeBag = kAllStorageMapped ? 0x7d7370 : 0;
+constexpr uint64_t kCraftTakeLeft = 0x24, kCraftTakeOnline = 0x2c;
+constexpr uint8_t kStorageBoxType = 1, kBigStorageBoxType = 2;   // the container types of the standard and the big storage box
+
 }  // namespace nxrt::games::pkp::layout
