@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 #include "extras/dlssg.h"
+#include "extras/hudless.h"
 #include "extras/output_pass.h"
 #include "nxrt/log.h"
 #include "nxrt/motion_trace.h"
@@ -24,9 +25,7 @@ struct Generation {
     std::atomic<bool> gameplay{false};
     std::atomic<uint32_t> prepared{0};
     uint32_t rendering{}, evaluated{}, captured{};
-    VkImage source{};
-    gfx::Image pre_ui{}, hudless{};
-    OutputPass output;
+    HudlessCopy hudless{"DLSS-G scene"};
     int generated{};
     bool on{};
     unsigned samples{}, presented{}, capture_samples{}, hud_snapshots{};
@@ -61,35 +60,6 @@ void mode(bool on) {
     s.on = on;
     s.samples = s.presented = 0;
     NXLOG_I("dlssg", "%dx generation %s", multiplier(), on ? "on" : "off");
-}
-bool ensure(gfx::Device &dev, gfx::Image &image, VkFormat format, VkExtent3D extent, VkImageUsageFlags usage) {
-    if (image && image.format == format && image.extent.width == extent.width && image.extent.height == extent.height)
-        return true;
-    if (image) {
-        dev.wait_idle();
-        dev.destroy_image(image);
-    }
-    gfx::ImageDesc desc{};
-    desc.width = extent.width;
-    desc.height = extent.height;
-    desc.format = format;
-    desc.usage = usage;
-    desc.name = "DLSS-G scene";
-    return dev.create_image(desc, &image) == VK_SUCCESS;
-}
-void barrier(VkCommandBuffer cmd, VkImage image, VkImageLayout oldLayout, VkImageLayout newLayout) {
-    VkImageMemoryBarrier2 b{VK_STRUCTURE_TYPE_IMAGE_MEMORY_BARRIER_2};
-    b.srcStageMask = b.dstStageMask = VK_PIPELINE_STAGE_2_ALL_COMMANDS_BIT;
-    b.srcAccessMask = b.dstAccessMask = VK_ACCESS_2_MEMORY_READ_BIT | VK_ACCESS_2_MEMORY_WRITE_BIT;
-    b.srcQueueFamilyIndex = b.dstQueueFamilyIndex = VK_QUEUE_FAMILY_IGNORED;
-    b.image = image;
-    b.oldLayout = oldLayout;
-    b.newLayout = newLayout;
-    b.subresourceRange = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 1, 0, 1};
-    VkDependencyInfo dep{VK_STRUCTURE_TYPE_DEPENDENCY_INFO};
-    dep.imageMemoryBarrierCount = 1;
-    dep.pImageMemoryBarriers = &b;
-    vkCmdPipelineBarrier2(cmd, &dep);
 }
 } // namespace
 bool initialize(gfx::Device &dev) {
@@ -163,42 +133,27 @@ bool needs_capture() {
 }
 void capture(gfx::Device &dev, VkCommandBuffer cmd, VkImage src, VkFormat fmt, VkExtent3D extent) {
     auto &s = state();
-    if (!ensure(dev, s.pre_ui, fmt, extent, VK_IMAGE_USAGE_TRANSFER_DST_BIT | VK_IMAGE_USAGE_SAMPLED_BIT))
-        return;
-    barrier(cmd, s.pre_ui.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL);
-    VkImageCopy copy{};
-    copy.srcSubresource = copy.dstSubresource = {VK_IMAGE_ASPECT_COLOR_BIT, 0, 0, 1};
-    copy.extent = extent;
-    vkCmdCopyImage(cmd, src, VK_IMAGE_LAYOUT_TRANSFER_SRC_OPTIMAL, s.pre_ui.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, 1, &copy);
-    barrier(cmd, s.pre_ui.image, VK_IMAGE_LAYOUT_TRANSFER_DST_OPTIMAL, VK_IMAGE_LAYOUT_SHADER_READ_ONLY_OPTIMAL);
-    s.source = src;
-    s.captured = s.evaluated;
+    if (s.hudless.capture(dev, cmd, src, fmt, extent))
+        s.captured = s.evaluated;
 }
 void prepare(gfx::Device &dev, VkCommandBuffer cmd, VkImage src, VkFormat fmt, VkExtent2D extent, const OutputParams &params, bool repeat) {
     auto &s = state();
     s.prepared = 0;
     if (!s.gameplay || repeat || !s.rendering || s.evaluated != s.rendering || !settings().upscale.frame_generation)
         return;
-    if (!s.output.initialised() && !s.output.init(dev))
-        return;
-    const auto usage = VK_IMAGE_USAGE_COLOR_ATTACHMENT_BIT | VK_IMAGE_USAGE_SAMPLED_BIT | VK_IMAGE_USAGE_TRANSFER_SRC_BIT;
-    if (!ensure(dev, s.hudless, fmt, {extent.width, extent.height, 1}, usage))
-        return;
-    OutputParams p = params;
     // A frame without a recognized HUD draw can use the presented scene. A snapshot from a different target or frame cannot.
-    if (s.captured == s.rendering && s.source == src) {
-        p.src = s.pre_ui.view;
+    const gfx::Image *h = s.hudless.record(dev, cmd, src, fmt, extent, params, s.captured == s.rendering);
+    if (!h)
+        return;
+    if (s.hudless.last_from_copy())
         ++s.hud_snapshots;
-    }
     if (++s.capture_samples == 600) {
         NXLOG_I("dlssg", "pre-HUD snapshots matched %u of 600 gameplay frames", s.hud_snapshots);
         s.capture_samples = s.hud_snapshots = 0;
     }
-    barrier(cmd, s.hudless.image, VK_IMAGE_LAYOUT_UNDEFINED, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL);
-    s.output.record(cmd, s.hudless.view, fmt, extent, p);
-    barrier(cmd, s.hudless.image, VK_IMAGE_LAYOUT_COLOR_ATTACHMENT_OPTIMAL, VK_IMAGE_LAYOUT_GENERAL);
-    sl::Resource color(sl::ResourceType::eTex2d, reinterpret_cast<void *>(s.hudless.image), nullptr,
-                       reinterpret_cast<void *>(s.hudless.view), VK_IMAGE_LAYOUT_GENERAL);
+    const auto usage = s.hudless.usage();
+    sl::Resource color(sl::ResourceType::eTex2d, reinterpret_cast<void *>(h->image), nullptr,
+                       reinterpret_cast<void *>(h->view), VK_IMAGE_LAYOUT_GENERAL);
     color.width = extent.width;
     color.height = extent.height;
     color.nativeFormat = fmt;
@@ -250,12 +205,7 @@ void release_images(gfx::Device &dev) {
     if (!ready())
         return;
     reset_swapchain();
-    dev.wait_idle();
-    s.output.shutdown();
-    if (s.hudless)
-        dev.destroy_image(s.hudless);
-    if (s.pre_ui)
-        dev.destroy_image(s.pre_ui);
+    s.hudless.release(dev);
     s.supported = false;
 }
 } // namespace nxrt::extras::dlssg

@@ -60,11 +60,12 @@ if(NOT NXRT_WINDOWS)
     endif()
     list(FILTER NXRT_GFX_SOURCES EXCLUDE REGEX "/src/gfx/extras/win_display\\.cpp$")
 endif()
-# Where the FidelityFX API comes from (extras/temporal_ffx_api.h): the signed DLLs on Windows, the built-in SDK elsewhere.
+# Where the FidelityFX API comes from (extras/temporal_ffx_api.h): the signed DLLs on Windows (found by extras/ffx_dll.cpp), the built-in SDK
+# elsewhere.
 if(NXRT_WINDOWS)
     list(FILTER NXRT_GFX_SOURCES EXCLUDE REGEX "/extras/temporal_ffx_linked\\.cpp$")
 else()
-    list(FILTER NXRT_GFX_SOURCES EXCLUDE REGEX "/extras/temporal_ffx_dll\\.cpp$")
+    list(FILTER NXRT_GFX_SOURCES EXCLUDE REGEX "/extras/(temporal_ffx_dll|ffx_dll)\\.cpp$")
 endif()
 list(FILTER NXRT_GFX_SOURCES EXCLUDE REGEX "_off\\.cpp$")
 set(_nxrt_up_src_DLSS temporal_dlss)
